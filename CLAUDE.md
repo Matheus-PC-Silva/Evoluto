@@ -17,8 +17,11 @@ Papéis:
 ## Estado atual (branch `fullstack`)
 - ✅ Repositório reorganizado em `frontend/` + `backend/` (histórico preservado com `git mv`).
 - ✅ Backend completo e testado: `cd backend && npm test` → 31 testes passando (precisa do banco carregado).
-- 🔲/✅ Frontend: veja a seção "Frontend" e o `git log` para saber o que já foi feito.
-- 🔲 README final, registro ACAD, conferência do checklist, merge na `main`, push, SIGAA.
+- ✅ Frontend completo (todos os itens da seção "Frontend" abaixo) e testado: 29 testes em `http://localhost:3000/tests/`
+  e um roteiro E2E de 17 passos executado em Chrome headless (desktop 1280px e celular 375px), sem erros no console.
+- ✅ README final e `docs/REGISTRO-FASE-2.md` (ACAD-22 a ACAD-28).
+- 🔲 **Falta (no computador do Matheus):** rodar localmente no Windows seguindo o README, conferir o checklist da skill,
+  revisar o visual, `git push` da branch, merge na `main`, push com tags e envio do link no SIGAA.
 
 ## Rodar localmente (Windows)
 ```powershell

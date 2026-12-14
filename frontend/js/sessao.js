@@ -1,4 +1,4 @@
-// Sessão do usuário: guarda o token JWT e os dados do usuário logado no localStorage.
+// Sessão do usuário: guarda o token JWT e os dados do usuário logado no localStorage (ACAD-24).
 // Avisa o resto do site quando a sessão muda (evento "evoluto:sessao").
 const CHAVE = 'evoluto.sessao';
 

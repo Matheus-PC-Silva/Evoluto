@@ -32,7 +32,7 @@ app.use(helmet({
 app.use(cors({ origin: origens }));
 app.use(express.json({ limit: '100kb' }));
 
-// Frontend servido pelo próprio backend (opcional): http://localhost:3000/
+// Frontend servido pelo próprio backend (opcional, ACAD-28): http://localhost:3000/
 app.use(express.static(fileURLToPath(new URL('../frontend', import.meta.url))));
 
 app.get('/status', (req, res) => res.status(200).json({ ok: true, servico: 'evoluto-api' }));
