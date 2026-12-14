@@ -1,0 +1,32 @@
+{
+  "name": "evoluto-backend",
+  "version": "2.0.0",
+  "description": "API REST do Evoluto: catálogo de tecnologias para viver melhor, com login JWT, área admin e avaliações",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "banco:gerar": "node scripts/gerar-banco.js",
+    "test": "node --test --test-concurrency=1 tests/"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "author": "Matheus Pinheiro de Camargo Silva",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.26.6"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "supertest": "^7.3.2"
+  }
+}
