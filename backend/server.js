@@ -7,6 +7,7 @@ import helmet from 'helmet';
 import { fileURLToPath } from 'node:url';
 import authRoutes from './routes/auth.js';
 import segmentosRoutes from './routes/segmentos.js';
+import produtosRoutes from './routes/produtos.js';
 import { rotaNaoEncontrada, tratarErros } from './middlewares/erros.js';
 
 if (!process.env.JWT_SECRET) {
@@ -36,6 +37,7 @@ app.use(express.static(fileURLToPath(new URL('../frontend', import.meta.url))));
 app.get('/status', (req, res) => res.status(200).json({ ok: true, servico: 'evoluto-api' }));
 app.use('/auth', authRoutes);
 app.use('/segmentos', segmentosRoutes);
+app.use('/produtos', produtosRoutes);
 
 app.use(rotaNaoEncontrada);
 app.use(tratarErros);
