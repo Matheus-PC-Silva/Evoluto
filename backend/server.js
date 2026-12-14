@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import authRoutes from './routes/auth.js';
 import segmentosRoutes from './routes/segmentos.js';
 import produtosRoutes from './routes/produtos.js';
+import avaliacoesRoutes from './routes/avaliacoes.js';
 import { rotaNaoEncontrada, tratarErros } from './middlewares/erros.js';
 
 if (!process.env.JWT_SECRET) {
@@ -38,6 +39,7 @@ app.get('/status', (req, res) => res.status(200).json({ ok: true, servico: 'evol
 app.use('/auth', authRoutes);
 app.use('/segmentos', segmentosRoutes);
 app.use('/produtos', produtosRoutes);
+app.use('/avaliacoes', avaliacoesRoutes);
 
 app.use(rotaNaoEncontrada);
 app.use(tratarErros);
