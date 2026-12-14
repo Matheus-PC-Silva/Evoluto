@@ -55,9 +55,18 @@ Escolha **uma** das formas:
   ```bash
   mysql -u root -p < backend/banco.sql
   ```
-  No Windows (PowerShell), o `<` não funciona. Use: `Get-Content backend\banco.sql -Encoding UTF8 | mysql -u root -p --default-character-set=utf8mb4`, ou entre no `mysql -u root -p` e rode `SOURCE C:/caminho/Evoluto/backend/banco.sql;`
+  No Windows (PowerShell), o `<` não funciona, e passar o arquivo pelo `Get-Content` estraga os acentos. Rode pelo `cmd`:
+  ```powershell
+  cmd /c "mysql -u root -p --default-character-set=utf8mb4 < backend\banco.sql"
+  ```
+  Ou entre no `mysql -u root -p` e rode `SOURCE C:/caminho/Evoluto/backend/banco.sql;`
 - **MySQL Workbench:** *File › Open SQL Script…* › `backend/banco.sql` › executar (⚡).
-- **Docker (opcional):** dentro de `backend/`, rode `docker compose up -d`. Ele sobe um MySQL 8.4 já com o `banco.sql` carregado. A senha do root é o `DB_PASSWORD` do `.env` ou, se estiver vazio, `evoluto`.
+- **Docker, com um container MySQL que você já tem:** troque `NOME` pelo nome do container (veja em `docker ps -a`; se estiver parado, `docker start NOME`) e `SENHA` pela senha do root:
+  ```powershell
+  docker cp backend\banco.sql NOME:/banco.sql
+  docker exec -i NOME sh -c "mysql -uroot -pSENHA --default-character-set=utf8mb4 < /banco.sql"
+  ```
+- **Docker Compose (opcional):** dentro de `backend/`, rode `docker compose up -d`. Ele sobe um MySQL 8.4 já com o `banco.sql` carregado. A senha do root é o `DB_PASSWORD` do `.env` ou, se estiver vazio, `evoluto`.
 
 ### 3. Configurar o `.env`
 ```bash
