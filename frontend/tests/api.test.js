@@ -1,84 +1,70 @@
-import { buscarJSON, ErroRequisicao, criarSimulador, criarApi } from '../js/api.js';
+import { requisicao, ErroApi } from '../js/api.js';
+import { salvarSessao, limparSessao } from '../js/sessao.js';
 
 const { expect } = chai;
 
-const resposta = (status, corpo) => () => Promise.resolve(new Response(corpo, { status }));
+// Substitui o fetch por um falso durante cada teste, para não depender da API rodando.
+const comFetchFalso = async (resposta, teste) => {
+  const original = window.fetch;
+  const chamadas = [];
+  window.fetch = async (url, opcoes) => {
+    chamadas.push({ url, opcoes });
+    if (resposta instanceof Error) throw resposta;
+    return new Response(resposta.corpo === undefined ? null : JSON.stringify(resposta.corpo), { status: resposta.status });
+  };
+  try {
+    await teste(chamadas);
+  } finally {
+    window.fetch = original;
+  }
+};
 
-async function erroDe(promessa) {
-  try { await promessa; } catch (erro) { return erro; }
-  throw new Error('era esperado um erro');
-}
+describe('T-06 comunicação com a API', () => {
+  afterEach(() => limparSessao());
 
-describe('T-04 buscarJSON', () => {
-  it('retorna o JSON em caso de sucesso', async () => {
-    const dados = await buscarJSON('x', { fetchFn: resposta(200, '{"ok":true}') });
-    expect(dados).to.deep.equal({ ok: true });
+  it('envia Authorization: Bearer <token> só nas rotas protegidas', async () => {
+    salvarSessao({ token: 'abc', usuario: { id: 1, nome: 'A', email: 'a@a', papel: 'admin' } });
+    await comFetchFalso({ status: 200, corpo: [] }, async (chamadas) => {
+      await requisicao('/produtos');
+      await requisicao('/produtos', { metodo: 'POST', corpo: {}, autenticado: true });
+      expect(chamadas[0].opcoes.headers.Authorization).to.equal(undefined);
+      expect(chamadas[1].opcoes.headers.Authorization).to.equal('Bearer abc');
+    });
   });
-  it('404 vira "nao-encontrado"', async () => {
-    const erro = await erroDe(buscarJSON('x', { fetchFn: resposta(404, '') }));
-    expect(erro).to.be.instanceOf(ErroRequisicao);
-    expect(erro.tipo).to.equal('nao-encontrado');
-    expect(erro.detalhe).to.equal('HTTP 404');
-  });
-  it('500 vira "servidor"', async () => {
-    const erro = await erroDe(buscarJSON('x', { fetchFn: resposta(500, '') }));
-    expect(erro.tipo).to.equal('servidor');
-    expect(erro.detalhe).to.equal('HTTP 500');
-  });
-  it('falha de rede vira "rede"', async () => {
-    const erro = await erroDe(buscarJSON('x', { fetchFn: () => Promise.reject(new TypeError('Failed to fetch')) }));
-    expect(erro.tipo).to.equal('rede');
-  });
-  it('JSON inválido vira "dados"', async () => {
-    const erro = await erroDe(buscarJSON('x', { fetchFn: resposta(200, '{quebrado') }));
-    expect(erro.tipo).to.equal('dados');
-  });
-  const nuncaResponde = (_url, { signal }) => new Promise((_, rejeitar) => {
-    signal.addEventListener('abort', () => rejeitar(signal.reason));
-  });
-  it('tempo esgotado vira "tempo"', async () => {
-    const erro = await erroDe(buscarJSON('x', { fetchFn: nuncaResponde, timeout: 30 }));
-    expect(erro.tipo).to.equal('tempo');
-  });
-  it('cancelamento pelo chamador vira "cancelado"', async () => {
-    const controle = new AbortController();
-    const promessa = buscarJSON('x', { fetchFn: nuncaResponde, signal: controle.signal });
-    controle.abort();
-    const erro = await erroDe(promessa);
-    expect(erro.tipo).to.equal('cancelado');
-  });
-});
 
-describe('T-05 simulação (ACAD-04)', () => {
-  it('?simular=erro falha só na primeira tentativa da lista', async () => {
-    const simulador = criarSimulador('?simular=erro');
-    const erro = await erroDe(simulador.antes('lista'));
-    expect(erro.tipo).to.equal('servidor');
-    await simulador.antes('lista');   // segunda tentativa passa
-    await simulador.antes('detalhe'); // detalhe não é afetado
+  it('400 vira ErroApi com a mensagem e os campos da API', async () => {
+    await comFetchFalso({ status: 400, corpo: { erro: 'Dados inválidos.', campos: { titulo: 'obrigatório' } } }, async () => {
+      try {
+        await requisicao('/produtos', { metodo: 'POST', corpo: {} });
+        expect.fail('deveria lançar');
+      } catch (erro) {
+        expect(erro).to.be.instanceOf(ErroApi);
+        expect(erro.status).to.equal(400);
+        expect(erro.message).to.equal('Dados inválidos.');
+        expect(erro.campos).to.deep.equal({ titulo: 'obrigatório' });
+      }
+    });
   });
-  it('?simular=erro-detalhe falha só na primeira tentativa do detalhe', async () => {
-    const simulador = criarSimulador('?simular=erro-detalhe');
-    await simulador.antes('lista');
-    const erro = await erroDe(simulador.antes('detalhe'));
-    expect(erro.tipo).to.equal('servidor');
-    await simulador.antes('detalhe');
+
+  it('401 em rota protegida dispara o evento que leva ao login', async () => {
+    let disparou = false;
+    const ouvir = () => { disparou = true; };
+    window.addEventListener('evoluto:nao-autorizado', ouvir);
+    await comFetchFalso({ status: 401, corpo: { erro: 'Token inválido' } }, async () => {
+      await requisicao('/auth/eu', { autenticado: true }).catch(() => {});
+    });
+    window.removeEventListener('evoluto:nao-autorizado', ouvir);
+    expect(disparou).to.equal(true);
   });
-  it('?simular=lento atrasa', async () => {
-    const simulador = criarSimulador('?simular=lento', { atraso: 40 });
-    const inicio = performance.now();
-    await simulador.antes('lista');
-    expect(performance.now() - inicio).to.be.at.least(35);
-  });
-  it('sem parâmetro não faz nada', async () => {
-    expect(criarSimulador('').modo).to.equal('');
-  });
-  it('criarApi monta as URLs de listagem e detalhe', async () => {
-    const pedidas = [];
-    const fetchFn = (url) => { pedidas.push(url); return Promise.resolve(new Response('{}')); };
-    const api = criarApi({ fetchFn, base: '../' });
-    await api.carregarCatalogo();
-    await api.carregarDetalhe('robo-aspirador-lidar');
-    expect(pedidas).to.deep.equal(['../data/itens.json', '../data/detalhes/robo-aspirador-lidar.json']);
+
+  it('falha de rede vira mensagem amigável; 204 devolve null', async () => {
+    await comFetchFalso(new TypeError('Failed to fetch'), async () => {
+      const erro = await requisicao('/produtos').catch((e) => e);
+      expect(erro.tipo).to.equal('rede');
+      expect(erro.message).to.include('npm run dev');
+    });
+    await comFetchFalso({ status: 204 }, async () => {
+      expect(await requisicao('/produtos/1', { metodo: 'DELETE' })).to.equal(null);
+    });
   });
 });
