@@ -1,2 +1,20 @@
+# Dependências
+node_modules/
+
+# Segredos: NUNCA versionar (critério B6)
+.env
+.env.*
+!.env.example
+key.json
+*serviceAccount*.json
+firebase-adminsdk*.json
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+*.log
+
 # Material da disciplina (não redistribuir no repositório público)
 Avaliacao_Pratica_Desenvolvimento_Web.pdf
+Avaliacao_Final_FullStack_Frontend_Backend.pdf
+*Avaliacao*.pdf
