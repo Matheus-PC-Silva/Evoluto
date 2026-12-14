@@ -5,6 +5,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { fileURLToPath } from 'node:url';
+import segmentosRoutes from './routes/segmentos.js';
 import { rotaNaoEncontrada, tratarErros } from './middlewares/erros.js';
 
 if (!process.env.JWT_SECRET) {
@@ -32,6 +33,7 @@ app.use(express.json({ limit: '100kb' }));
 app.use(express.static(fileURLToPath(new URL('../frontend', import.meta.url))));
 
 app.get('/status', (req, res) => res.status(200).json({ ok: true, servico: 'evoluto-api' }));
+app.use('/segmentos', segmentosRoutes);
 
 app.use(rotaNaoEncontrada);
 app.use(tratarErros);
