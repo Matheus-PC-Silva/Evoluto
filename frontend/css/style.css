@@ -19,7 +19,7 @@
 }
 
 body { line-height: 1.65; }
-h1, h2, h3, .navbar, .btn, .badge, label, .form-control, .form-select,
+h1, h2, h3, h4, .card-title, .navbar, .btn, .badge, label, .form-control, .form-select,
 .accordion-button, .status, .legenda, .tagline { font-family: var(--fonte-titulo); }
 h1 { font-size: clamp(1.9rem, 4.5vw, 3rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
 h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; letter-spacing: -.01em; }
@@ -103,3 +103,64 @@ section { scroll-margin-top: 96px; }
 .veredito { font-size: 1.15rem; }
 .lista-pros li::marker { content: "+  "; color: var(--verde); font-weight: 700; }
 .lista-contras li::marker { content: "–  "; color: #B5552B; font-weight: 700; }
+
+/* ===== Versão full-stack: sessão, segmentos (funil), avaliações e formulários ===== */
+
+/* Sessão na navbar */
+.menu-usuario { min-width: 16rem; }
+.navbar .btn-outline-light:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
+[hidden] { display: none !important; } /* garante que d-flex/btn não reexibam o que exige login */
+
+/* Segmentos como portas de entrada do funil */
+.secao-segmentos { background: #fff; border-bottom: 1px solid var(--nevoa); }
+.card-segmento {
+  display: flex; flex-direction: column; gap: .35rem; padding: 1.1rem 1.2rem;
+  background: var(--ceu); border: 2px solid var(--nevoa); border-radius: 12px; color: var(--grafite);
+  transition: border-color .15s, transform .15s, box-shadow .15s;
+}
+.card-segmento:hover { border-color: var(--azul); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(30, 42, 51, .08); }
+.card-segmento.ativo { border-color: var(--ambar); background: #FFF8EC; }
+.card-segmento:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+.segmento-icone { font-size: 1.6rem; color: var(--azul); line-height: 1; }
+.segmento-nome { font: 700 1.15rem var(--fonte-titulo); }
+.segmento-chamada { font-size: .95rem; color: var(--texto-suave); }
+.segmento-total { margin-top: auto; font: 600 .8rem var(--fonte-titulo); color: var(--verde); }
+@media (prefers-reduced-motion: reduce) { .card-segmento { transition: none; } .card-segmento:hover { transform: none; } }
+
+.banner-segmento {
+  margin: 1.5rem 0; padding: clamp(1.25rem, 3vw, 2rem); border-radius: 16px;
+  background: linear-gradient(135deg, #E3F0FA 0%, #FFF8EC 100%); border: 1px solid var(--nevoa);
+}
+.lista-beneficios { list-style: none; padding: 0; display: grid; gap: .6rem; font-family: var(--fonte-titulo); font-weight: 600; }
+.lista-beneficios .bi { color: var(--verde); }
+
+/* Etapas do funil */
+.etapa + .etapa { padding-top: 1rem; border-top: 1px dashed #B9C6D1; }
+.etapa-numero {
+  display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+  background: var(--grafite); color: #fff; font: 700 1rem var(--fonte-titulo);
+}
+.badge-etapa { background: #EAF1FB; color: var(--azul); font-weight: 600; }
+
+/* Cards de produto */
+.card-sem-imagem { aspect-ratio: 16 / 9; display: grid; place-items: center; background: var(--nevoa); font-size: 3rem; color: var(--texto-suave); }
+.estrelas { color: #B26F00; font-family: var(--fonte-titulo); } /* âmbar escuro: contraste AA sobre branco */
+.estrelas .small { color: var(--texto-suave); }
+.detalhe-imagem { aspect-ratio: 16 / 9; object-fit: cover; width: 100%; }
+
+/* Avaliações */
+.avaliacoes { border-top: 1px solid var(--nevoa); padding-top: 1.25rem; }
+.lista-avaliacoes .avaliacao { padding: .9rem 0; border-bottom: 1px solid var(--nevoa); }
+.form-avaliacao { background: var(--ceu); border-radius: 12px; padding: 1rem; }
+/* Seletor de estrelas acessível: rádios reais (teclado e leitor de tela), em ordem inversa para o efeito de "acender" */
+.seletor-estrelas { display: inline-flex; flex-direction: row-reverse; gap: .15rem; }
+.seletor-estrelas label { font-size: 1.75rem; color: #B9C6D1; cursor: pointer; padding: 0 .1rem; border-radius: 4px; }
+.seletor-estrelas input:checked ~ label,
+.seletor-estrelas label:hover, .seletor-estrelas label:hover ~ label { color: #B26F00; }
+.seletor-estrelas input:focus-visible + label { outline: 3px solid var(--azul); outline-offset: 2px; }
+
+/* Formulários e modais */
+.form-control:focus, .form-select:focus { border-color: var(--azul); box-shadow: 0 0 0 .2rem rgba(45, 91, 168, .25); }
+.nav-pills .nav-link { font-family: var(--fonte-titulo); color: var(--azul); }
+.nav-pills .nav-link.active { background: var(--azul); }
+.toast { font-family: var(--fonte-titulo); }
