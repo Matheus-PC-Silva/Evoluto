@@ -1,0 +1,24 @@
+# Opcional: sobe um MySQL 8.4 já com o banco.sql carregado.
+# Uso (dentro de backend/):  docker compose up -d
+# Usa as variáveis DB_PASSWORD e DB_PORT do seu .env. Se DB_PASSWORD estiver vazio, a senha do root será "evoluto".
+# Para recriar o banco do zero: docker compose down -v && docker compose up -d
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: evoluto-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-evoluto}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - ./banco.sql:/docker-entrypoint-initdb.d/banco.sql:ro
+      - dados-mysql:/var/lib/mysql
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_PASSWORD:-evoluto}"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  dados-mysql:
