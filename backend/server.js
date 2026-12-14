@@ -10,6 +10,7 @@ import segmentosRoutes from './routes/segmentos.js';
 import produtosRoutes from './routes/produtos.js';
 import avaliacoesRoutes from './routes/avaliacoes.js';
 import { rotaNaoEncontrada, tratarErros } from './middlewares/erros.js';
+import db from './db/mysql.js';
 
 if (!process.env.JWT_SECRET) {
   console.error('Defina JWT_SECRET no arquivo .env (veja o .env.example).');
@@ -46,7 +47,17 @@ app.use(tratarErros);
 
 const PORTA = Number(process.env.PORT ?? 3000);
 if (process.env.NODE_ENV !== 'test') {
-  app.listen(PORTA, () => console.log(`API Evoluto rodando em http://localhost:${PORTA}`));
+  app.listen(PORTA, async () => {
+    console.log(`API Evoluto rodando em http://localhost:${PORTA}`);
+    // Confere o banco logo ao subir, para o erro de configuração aparecer aqui e não só na 1ª requisição.
+    try {
+      await db.query('SELECT 1 FROM produtos LIMIT 1');
+      console.log('Banco de dados conectado.');
+    } catch (erro) {
+      console.error(`ATENÇÃO: não foi possível usar o banco (${erro.code ?? erro.message}).`);
+      console.error('Confira se o MySQL está rodando, se o banco.sql foi importado e os dados DB_* do .env.');
+    }
+  });
 }
 
 export default app;

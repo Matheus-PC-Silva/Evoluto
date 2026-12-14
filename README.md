@@ -64,7 +64,7 @@ Escolha **uma** das formas:
 cd backend
 cp .env.example .env        # no Windows: copy .env.example .env
 ```
-Preencha `DB_USER`, `DB_PASSWORD` e um `JWT_SECRET` longo e aleatório. Para gerar um:
+Preencha `DB_USER`, `DB_PASSWORD` e um `JWT_SECRET` longo e aleatório. Se a senha do banco tiver `#` ou espaços, coloque-a entre aspas (`DB_PASSWORD="minha#senha"`): sem aspas, o `#` vira comentário. Para gerar um:
 ```bash
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
@@ -74,7 +74,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 npm install
 npm run dev
 ```
-A API sobe em **http://localhost:3000** (o `npm run dev` usa nodemon). Para conferir, abra http://localhost:3000/status.
+A API sobe em **http://localhost:3000** (o `npm run dev` usa nodemon). O terminal mostra `Banco de dados conectado.` ou explica o que conferir. Para testar, abra http://localhost:3000/status.
 
 ### 5. Abrir o frontend
 - **Mais simples:** abra **http://localhost:3000/**. O backend também serve a pasta `frontend/`.
