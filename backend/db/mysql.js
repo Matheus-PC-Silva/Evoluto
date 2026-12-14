@@ -12,6 +12,9 @@ const db = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   charset: 'utf8mb4',
+  // ACAD-29: no MySQL 8 (caching_sha2_password), a 1ª conexão sem TLS precisa buscar a chave RSA do servidor;
+  // o mysql2 3.26+ bloqueia isso por padrão e a API responderia 500. Banco local: risco aceito. Produção: TLS.
+  allowPublicKeyRetrieval: true,
 });
 
 export default db;
