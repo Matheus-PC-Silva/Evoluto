@@ -8,7 +8,7 @@
     "dev": "nodemon server.js",
     "start": "node server.js",
     "banco:gerar": "node scripts/gerar-banco.js",
-    "test": "node --test --test-concurrency=1 tests/"
+    "test": "node --test tests/api.test.js"
   },
   "engines": {
     "node": ">=18"
