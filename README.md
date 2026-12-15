@@ -32,13 +32,13 @@ Site de indicação e review de tecnologias que melhoram a qualidade de vida, o 
 | Camada | Tecnologias |
 |---|---|
 | Frontend | HTML5 semântico, CSS3, JavaScript (ES modules, `fetch` + `async/await`), Bootstrap 5.3 + Bootstrap Icons (CDN) |
-| Backend | Node.js 18+, Express 5, mysql2/promise (pool), jsonwebtoken, bcryptjs, dotenv, cors, helmet, express-rate-limit |
+| Backend | Node.js 22+, Express 5, mysql2/promise (pool), jsonwebtoken, bcryptjs, dotenv, cors, helmet, express-rate-limit |
 | Banco | MySQL 8 (também testado em MariaDB 10.11) |
 | Desenvolvimento | nodemon, node:test + supertest (API), Mocha + Chai no navegador (frontend), Docker Compose (opcional) |
 
 ## Como executar
 
-**Pré-requisitos:** Node.js 18 ou mais recente, MySQL 8 (ou Docker) e Git.
+**Pré-requisitos:** Node.js 22 ou mais recente (exigência do `helmet` 9; confira com `node --version`), MySQL 8 (ou Docker) e Git.
 
 ### 1. Clonar
 ```bash
